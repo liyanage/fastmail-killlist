@@ -1,0 +1,4 @@
+.fastmail-token
+__pycache__/
+*.pyc
+killlist.sieve
