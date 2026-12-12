@@ -40,9 +40,11 @@ to Trash rather than permanently discarding them.
    python3 fastmail_kill.py init
    ```
 
-   Paste the token into the hidden prompt. It is not saved. Initialization creates
-   two groups, `Killlist Senders` and `Killlist Recipients`, each with one empty
-   managed contact holding the list's email fields. Re-running `init` is safe.
+   If prompted, paste the token for this run. To reuse it across runs, see
+   [Authentication without repeated prompts](#authentication-without-repeated-prompts).
+   Initialization creates two groups, `Killlist Senders` and `Killlist Recipients`,
+   each with one empty managed contact holding the list's email fields. Re-running
+   `init` is safe.
 3. In Fastmail's search box, enter:
 
    ```text
@@ -83,8 +85,29 @@ account when the session's primary account is not the desired one.
 
 ## Authentication without repeated prompts
 
-The CLI accepts `FASTMAIL_API_TOKEN` from your environment, or a private token
-file. To create a local token file without putting its contents in shell history:
+The CLI uses these token sources in order:
+
+1. The file specified by `--token-file`, if supplied.
+2. The `FASTMAIL_API_TOKEN` environment variable, if nonempty.
+3. On macOS, the Keychain generic password for service `fastmail-killlist` and account `api-token`.
+4. A hidden prompt in an interactive terminal. In a noninteractive run, a missing token is an error.
+
+### macOS Keychain
+
+Run this command to store the token or replace it after rotation. Leave `-w`
+last so `security` prompts for the token and keeps it out of shell history.
+
+```sh
+/usr/bin/security add-generic-password -U -s fastmail-killlist -a api-token -w
+```
+
+The CLI reads the saved token automatically. To check access, run
+`python3 fastmail_kill.py books`. If Keychain is locked or denies access,
+unlock it and allow access when prompted, then retry.
+
+### Private token file
+
+To create a local token file without putting its contents in shell history:
 
 ```sh
 python3 - <<'PY'
